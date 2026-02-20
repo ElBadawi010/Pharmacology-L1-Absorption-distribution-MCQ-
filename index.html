@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // AI INSTRUCTIONS: FILL THIS ARRAY WITH 30 QUESTIONS
+    // Explanation MUST be in Egyptian Arabic + English Terms + [Page No]
+    // ==========================================
+    const quizTitle = "Pharmacokinetics Module Exam";
+
+    const mcqQuestions = [
+        {
+            question: "Which of the following best describes 'Pharmacokinetics'?",
+            options: [
+                "The effect of the drug on the body and its mechanisms.",
+                "The effect of the body on the drug including absorption, distribution, metabolism, and excretion.",
+                "The study of adverse effects associated with the use of any drug.",
+                "The biochemical structure of a synthetic substance."
+            ],
+            correct: 1,
+            explanation: "بص يا دكتور، الـ Pharmacokinetics معناها حركية الدواء، يعني إزاي الجسم بيتعامل مع الدواء من أول ما يدخل لحد ما يخرج، وبتشمل الـ Absorption و Distribution و Metabolism و Excretion (ADME). لكن الـ Pharmacodynamics ده تأثير الدواء نفسه على الجسم والـ Mechanism of action بتاعه. مفيش أي مجال للخلط بينهم! [Page: 7]"
+        },
+        {
+            question: "Pharmacodynamics is defined as:",
+            options: [
+                "The process of first-pass metabolism in the liver.",
+                "The movement and disposition of drugs within the body.",
+                "The effect of the drug on the body, i.e., the mechanism of drug action and pharmacological effects.",
+                "The passage of drug molecules into the systemic circulation."
+            ],
+            correct: 2,
+            explanation: "يا بطل، الـ Pharmacodynamics من اسمها Dynamics يعني قوة أو تأثير، وده بيعبر عن تأثير الدواء على الجسم والـ mechanism of drug action والـ pharmacological effects بتاعته (Drug-Body interactions). أما الـ Absorption والـ Excretion دي كلها تبع الـ Pharmacokinetics اللي هي تأثير الجسم على الدواء. لازم نكون مركزين في التفاصيل دي! [Page: 7]"
+        },
+        {
+            question: "When a physician prescribes a medication, what critical balance must they primarily assess?",
+            options: [
+                "The balance between generic and trade names.",
+                "The balance between oral and intravenous routes.",
+                "The balance of desired effects and adverse effects.",
+                "The balance between small uncharged and large polar molecules."
+            ],
+            correct: 2,
+            explanation: "قاعدة ذهبية في الطب: مفيش دواء في الدنيا آمن 100%، دايماً فيه Risk. الدكتور الشاطر هو اللي بيعمل Assess للميزان بين الـ Desired effects (الفوائد اللي المريض محتاجها) والـ Adverse effects (الأضرار أو الأعراض الجانبية المحتملة). لو كفة الفوائد رجحت والعيان هيستفيد، بنكتب الدواء. ده أساس القرار الطبي السليم. [Page: 6]"
+        },
+        {
+            question: "The process of drug absorption applies to all routes of administration EXCEPT:",
+            options: [
+                "Oral and intramuscular routes",
+                "Subcutaneous and inhalation routes",
+                "Topical and intravenous routes",
+                "Oral and sublingual routes"
+            ],
+            correct: 2,
+            explanation: "ركز معايا يا دكتور، الـ Absorption معناه إن الدواء يعبر الـ membranes عشان يوصل للـ systemic circulation. في حالة الـ Intravenous (IV) إنت بتحقن الدواء مباشرة في الدم، فمفيش absorption أصلاً، النسبة بتوصل الدم 100% فوراً. وفي الـ Topical route إنت بتحط الدواء على الـ target tissue مباشرة (موضعي) فمش محتاج يوصل للدم ويعمل systemic effect. عشان كده دول الاستثناءات الواضحة جداً. [Page: 11]"
+        },
+        {
+            question: "Which of the following characteristics allows a drug molecule to cross biological cell membranes most easily without assistance?",
+            options: [
+                "Large and polar",
+                "Small and uncharged (nonionized)",
+                "Large and ionized",
+                "Small and polar"
+            ],
+            correct: 1,
+            explanation: "الـ Cell membrane زي ما إحنا عارفين من الفسيولوجي بيكون lipid bilayer (طبقة دهنية مزدوجة). وعشان الدواء يقدر يعدي منه بـ passive diffusion، لازم يكون Small (حجمه صغير) و uncharged (يعني non-ionized أو non-polar) عشان يقدر يدوب في الدهون ويعدي بكل سهولة. لكن الحاجات الكبيرة (Large) والمشحونة (ionized) مش هتعرف تعدي بسهولة وهتحتاج قنوات أو نواقل. دي قاعدة أساسية في الـ Pharmacology! [Page: 11]"
+        },
+        {
+            question: "A patient suffers from severe peripheral ischemia. How does this condition affect the subcutaneous absorption of a drug in the affected limb?",
+            options: [
+                "It significantly increases drug absorption.",
+                "It decreases drug absorption due to reduced vascularity.",
+                "It has no clinical effect on drug absorption.",
+                "It limits the absorption to only large molecules."
+            ],
+            correct: 1,
+            explanation: "حبيبي يا دكتور، الـ Ischemia معناها نقص في الـ blood supply (Vascularity) للمنطقة دي. وبما إن الـ absorption بيعتمد بشكل مباشر على تدفق الدم (blood flow) اللي هياخد الدواء من الـ site of administration ويوزعه في الجسم، يبقى طبيعي جداً إن الـ Ischemia هتقلل الـ absorption بشكل ملحوظ لدرجة ممكن الدواء ميشتغلش أصلاً. الشرح ده مفيش فيه اختصار، لازم نربط الباثولوجي بالفارما! [Page: 12]"
+        },
+        {
+            question: "Regarding drug properties, which route of administration generally provides faster absorption?",
+            options: [
+                "Oral route is faster than Intramuscular (IM) route.",
+                "Intramuscular (IM) route is faster than Oral route.",
+                "Both Oral and IM routes have identical absorption rates.",
+                "Topical route is the fastest for systemic distribution."
+            ],
+            correct: 1,
+            explanation: "منطقياً، حقنة العضل (Intramuscular - IM) بتوصل الدواء للأنسجة العضلية المليانة أوعية دموية (highly vascular)، فبيمتص بسرعة جداً للدم. أما الأقراص اللي بتتاخد عن طريق الفم (Oral) لسه هتنزل المعدة، وتتكسر وتدوب، وبعدين تروح الأمعاء عشان يحصلها Absorption، وتعدي على الكبد كمان! فا طبيعي الـ IM route أسرع بكتير من الـ Oral route. [Page: 12]"
+        },
+        {
+            question: "What does the term 'pKa' of a drug mean?",
+            options: [
+                "The pH at which the drug is completely absorbed in the stomach.",
+                "The pH at which 100% of the drug is non-ionized.",
+                "The pH at which 50% of the drug is ionized and 50% is non-ionized.",
+                "The maximum dose required to achieve systemic equilibrium."
+            ],
+            correct: 2,
+            explanation: "الـ pKa ده تعريف ثابت فيزيائياً وكيميائياً ومهم جداً في الفارما. هو درجة الـ pH المعينة اللي بيكون عندها الدواء نصه بالظبط (50%) متأين (ionized) والنص التاني (50%) غير متأين (non-ionized). ولما نعرف الـ pKa بتاع الدواء نقدر نتوقع هيحصل ليه امتصاص (absorption) أكتر فين بناءً على درجة الـ pH بتاعة المكان ده (معدة ولا أمعاء). [Page: 14]"
+        },
+        {
+            question: "Aspirin is a weak acid with a pKa of 3.5. Based on the principles of ionization, where will it be maximally absorbed?",
+            options: [
+                "In the intestine where the pH is approximately 8.",
+                "In the stomach where the pH is approximately 1.5.",
+                "Equally in both the stomach and the intestine.",
+                "It cannot be absorbed orally and must be injected."
+            ],
+            correct: 1,
+            explanation: "تعالى نحسبها بالمنطق وبدون أي اختصار: الـ Aspirin ده weak acid (حمض ضعيف)، والقاعدة الثابتة بتقول إن الـ weak acids بتكون less ionized (يعني nonionized أكتر) في الوسط الحامضي (acidic medium). وبما إن المعدة الـ pH بتاعتها 1.5 (يعني acidic قوية جداً)، فالـ Aspirin هيكون nonionized هناك، وبالتالي lipid soluble، فهيحصل له absorption أحسن بكتير جداً في المعدة عن الأمعاء اللي الـ pH بتاعتها 8 (قلوية وهتأينه). [Page: 15]"
+        },
+        {
+            question: "Case Scenario: A patient presents to the ER with amphetamine toxicity. Amphetamine is known to be a weak base. What is the most appropriate step to enhance its renal excretion?",
+            options: [
+                "Alkalinization of urine",
+                "Acidification of urine",
+                "Administering large doses of oral antacids",
+                "Hemodialysis immediately"
+            ],
+            correct: 1,
+            explanation: "حالة طوارئ يا دكتور! المريض واخد overdose من Amphetamine اللي هو ضعيف القلوية (weak base). عشان نخرجه من الجسم عن طريق الكلى ونمنع الكلى إنها تعمله reabsorption وترجعه للدم تاني، لازم نحوله للـ ionized form (الشكل المتأين اللي مش بيعدي الأغشية). وبما إنه weak base، يبقى نعكس ونحطه في وسط حامضي. يبقى العلاج هنا هو Acidification of urine عشان نخليه ionized (polar) وينزل في البول ويتغسل من الجسم. [Page: 15]"
+        },
+        {
+            question: "A patient arrives at the clinic after taking an overdose of Aspirin (a weak acid). To enhance the renal excretion and treat the toxicity, what should the physician do?",
+            options: [
+                "Acidification of urine",
+                "Alkalinization of urine",
+                "Administering another weak acid to compete",
+                "Restricting fluid intake to concentrate the urine"
+            ],
+            correct: 1,
+            explanation: "نفس فكرة السؤال اللي فات بس العكس! الـ Aspirin ده weak acid (حمض ضعيف)، وعشان نمنع الـ reabsorption بتاعه من الكلى ونعالج التسمم، لازم نخليه في حالة مشحونة ومحتبسة (ionized). الـ weak acid بيبقى ionized ومحبوس في الوسط القلوي (alkaline medium). فبالتالي، بنعمل Alkalinization of urine (زي إني أديله محلول Sodium bicarbonate)، وبكده الـ Aspirin يتحبس في البول وينزل معاه المريض يخف. [Page: 15]"
+        },
+        {
+            question: "What is the precise definition of a drug's 'Bioavailability'?",
+            options: [
+                "The total amount of a drug bound to plasma proteins.",
+                "The rate at which a drug is completely excreted by the kidneys.",
+                "The fraction of the administered dose of a drug that reaches the systemic circulation.",
+                "The total volume of body fluid into which a drug is distributed."
+            ],
+            correct: 2,
+            explanation: "مفهوم الـ Bioavailability (التوافر الحيوي) معناه ببساطة شديدة: إيه هي نسبة (fraction) الدواء اللي وصلت للـ systemic circulation (الدم) سليمة زي ما هي بعد ما المريض خدها. يعني لو عيان أخد 100 مجم من دواء، ووصل دمه الفعلي 80 مجم بس، يبقى الـ Bioavailability هنا 80%. وطبعاً الـ IV injection بيدينا 100% لأننا بنحقن الدواء في الدم مباشرة ومفيش حاجة بتضيع. [Page: 16]"
+        },
+        {
+            question: "If the pharmacology literature states that the oral bioavailability of Drug X is 20%, what does this actually imply?",
+            options: [
+                "80% of the drug reached the systemic circulation successfully.",
+                "Only 20% of the administered drug reached the systemic circulation.",
+                "The drug is 20% bound to plasma albumin.",
+                "The drug will be entirely excreted from the body within 20 minutes."
+            ],
+            correct: 1,
+            explanation: "لما تقرأ روشتة أو كتاب ويقولك إن الدواء الفلاني الـ oral bioavailability بتاعته 20%، ده معناه تفصيلياً إن 20% بس من الجرعة اللي المريض بلعها هي اللي نجحت توصل للدم (systemic circulation) وتعمل تأثير علاجي، والـ 80% الباقيين ضاعوا في السكة، إما متكسرين في الكبد (First-pass metabolism) أو محصلهمش absorption كويس من الأمعاء من الأساس. [Page: 16]"
+        },
+        {
+            question: "Which of the following equations correctly represents the calculation for Oral Bioavailability?",
+            options: [
+                "(AUC oral / AUC injected) × 100",
+                "(AUC injected / AUC oral) × 100",
+                "AUC oral + AUC injected",
+                "AUC injected - AUC oral"
+            ],
+            correct: 0,
+            explanation: "عشان نحسب الـ Oral Bioavailability كنسبة مئوية، بنجيب المساحة تحت المنحنى (Area Under the Curve - AUC) للدواء لما بيتاخد عن طريق الفم، ونقسمها على الـ AUC لنفس الدواء لما يتاخد حقن وريد (injected أو IV) لأننا عارفين إن الحقن الوريدي هو اللي بيمثل 100% امتصاص، وبعدين نضرب في 100. فالمعادلة الثابتة هي (AUC oral / AUC injected) × 100. [Page: 16]"
+        },
+        {
+            question: "Which term accurately refers to the apparent volume of water into which a drug has distributed in the body after reaching distribution equilibrium?",
+            options: [
+                "Bioavailability",
+                "Clearance",
+                "Apparent volume of distribution (Vd)",
+                "Half-life (t1/2)"
+            ],
+            correct: 2,
+            explanation: "الـ Apparent Volume of Distribution (Vd) ده رقم افتراضي (Apparent) بيعبر عن حجم السوائل الكلية اللي الدواء قدر يتوزع فيها جوه الجسم بعد ما يوصل لمرحلة الاستقرار (distribution equilibrium). الرقم ده بيعرفنا الدواء متجمع فين؛ هل هو محبوس في البلازما، ولا متوزع في سوائل الجسم كلها، ولا هربان ومستخبي في الأنسجة العميقة. [Page: 18]"
+        },
+        {
+            question: "Case Calculation: 200 mg of Drug X is given intravenously to a 70 kg man. After distribution equilibrium, the plasma drug concentration is found to be 2 mg/L. What is the Volume of Distribution (Vd)?",
+            options: [
+                "10 L",
+                "50 L",
+                "100 L",
+                "400 L"
+            ],
+            correct: 2,
+            explanation: "دي مسألة حسابية مباشرة يا دكتور ومفيهاش لف ودوران. قانون الـ Vd = Amount of drug in the body (Dose) مقسوم على الـ Concentration in the blood. الجرعة اللي إديناها للمريض (Dose) = 200 mg. والتركيز اللي لقيناه في الدم بعد الاستقرار = 2 mg/L. يبقى نقسم 200 على 2، هيطلعلنا الـ Vd = 100 L. وبكده نكون حسبنا حجم التوزيع. [Page: 19]"
+        },
+        {
+            question: "Based on the calculation from the previous case where Vd = 100 L, in which compartment does Drug X appear to be primarily found?",
+            options: [
+                "Confined strictly to the blood plasma (3 L)",
+                "Distributed only in the extracellular fluid (15 L)",
+                "Extensively bound to tissue proteins outside the vascular compartment",
+                "It has not been absorbed yet"
+            ],
+            correct: 2,
+            explanation: "إحنا طلعنا الـ Vd في السؤال اللي فات بـ 100 لتر. طب إزاي وحجم كل السوائل اللي في جسم الإنسان (Total volume of body fluid) حوالي 40 لتر بس؟! التفسير العلمي الوحيد إن الرقم لما يعدي الـ 40 لتر (Vd > 40 L)، ده معناه إن الدواء ساب الدم والسوائل وهرب مسك بقوة جداً في الـ tissue proteins (الأنسجة زي الدهون والعضلات)، عشان كده التركيز في الدم قليل جداً فبيخلي الحجم يبان كأنه ضخم. [Page: 18, 20]"
+        },
+        {
+            question: "Clinical Scenario: A patient takes a drug known to have a Volume of Distribution (Vd) of approximately 5 L. What is the clinical significance of this specific Vd?",
+            options: [
+                "The drug is widely distributed in deep tissues like bone.",
+                "The drug is retained within the vascular compartment and can be easily removed by dialysis in case of toxicity.",
+                "The drug cannot be removed by dialysis due to extensive tissue binding.",
+                "The drug undergoes massive first-pass metabolism."
+            ],
+            correct: 1,
+            explanation: "بص يا سيدي، إحنا عارفين إن حجم البلازما الفعلي في الجسم تقريباً 3 لتر لـ 5 لتر. فلما تلاقي دواء الـ Vd بتاعه 5 L، ده معناه إنه متوزعش بعيد ومخرجش بره الأوعية الدموية، وفضل محبوس جوه الـ vascular compartment (الدم). الميزة الكبيرة جداً هنا كلينيكياً إن لو العيان خد جرعة زيادة وحصل toxicity، نقدر نلحقه ونعمله Dialysis (غسيل كلوي) ونخرجه بسهولة لأنه متاح قدامنا في الدم. [Page: 20]"
+        },
+        {
+            question: "A patient presents with severe toxicity from a drug that has a Volume of Distribution (Vd) of 150 L. You consider ordering hemodialysis. Is this a viable treatment plan?",
+            options: [
+                "Yes, because a high Vd means the drug is freely floating in the plasma.",
+                "Yes, because the drug is water-soluble and easily filtered.",
+                "No, because a Vd > 40 L indicates the drug binds extensively to tissue proteins and cannot be removed by dialysis.",
+                "No, because a Vd of 150 L means the drug has already been completely excreted."
+            ],
+            correct: 2,
+            explanation: "يا دكتور، الـ Vd العالي جداً (أكتر من 40 لتر اللي هو كل مية الجسم) معناه إن الدواء ده هربان من الدم تماماً وماسك بقوة رهيبة في الـ tissue proteins (الأنسجة). فلو المريض ده اتسمم وحاولت إنت كدكتور إنك تعمله Dialysis على مكنة الغسيل، مش هتلاقي الدواء في البلازما أصلاً عشان تغسله! الأغلبية العظمى مستخبية في الأنسجة، يبقى الـ hemodialysis ملوش أي قيمة هنا للأسف ولازم ندور على antidotes تانية. [Page: 20]"
+        },
+        {
+            question: "What is the correct pharmacokinetic formula to calculate the Loading Dose (LD) of a medication in an acute setting?",
+            options: [
+                "Loading Dose (LD) = Clearance × Target plasma concentration (Cp)",
+                "Loading Dose (LD) = Vd × Target plasma concentration (Cp)",
+                "Loading Dose (LD) = Half-life × Volume of distribution",
+                "Loading Dose (LD) = Bioavailability × Total body water"
+            ],
+            correct: 1,
+            explanation: "الـ Loading Dose (الجرعة التحميلية) دي الجرعة المبدئية الكبيرة اللي بنديها للمريض عشان نملى بيها الـ Volume of distribution ونوصل للـ Target plasma concentration الفعال بسرعة في الحالات الطارئة بدون ما نستنى. بنحسبها إزاي؟ ببساطة بنضرب الـ Apparent Volume of Distribution (Vd) في التركيز اللي إحنا عايزين نوصله في الدم (Target Cp). دي معادلة أساسية في الرعاية المركزة ومفيش فيها هزار. [Page: 20]"
+        },
+        {
+            question: "Calculation: For theophylline, the estimated Volume of distribution (Vd) in an adult weighing 70 kg is 35 L. Calculate the loading dose required to achieve a desired target plasma concentration (Cp) of 15 mg/L.",
+            options: [
+                "350 mg",
+                "500 mg",
+                "525 mg",
+                "700 mg"
+            ],
+            correct: 2,
+            explanation: "تطبيق مباشر جداً على قانون الـ Loading Dose اللي لسه قايلينه. Loading Dose (LD) = Vd × Target Cp. الـ Vd بتاع الـ Theophylline هو مديهولك جاهز بـ 35 L، والتركيز المطلوب اللي هيعالج المريض (Cp) هو 15 mg/L. اضرب 35 في 15 على الآلة الحاسبة أو بدماغك، هيطلعلك الناتج 525 mg. دي الجرعة اللي لازم تديها للعيان فوراً عشان تظبطله التنفس. [Page: 21]"
+        },
+        {
+            question: "Extremely large drug molecules, such as the anticoagulant Heparin, have restricted movement within the body. In which primary compartment do they typically distribute?",
+            options: [
+                "They distribute freely into the intracellular fluid.",
+                "They are retained completely within the plasma (vascular compartment).",
+                "They accumulate mostly in the extracellular fluid outside blood vessels.",
+                "They penetrate the blood-brain barrier rapidly."
+            ],
+            correct: 1,
+            explanation: "حجم الجزيء (Molecular size) بيفرق جداً في الـ distribution. الـ Heparin ده جزيء ضخم جداً جداً (Extremely large). فبسبب حجمه العملاق ده، مبيقدرش يعدي من المسام بتاعة جدران الأوعية الدموية ويروح للأنسجة، فبيفضل محبوس بالكامل جوه الـ plasma. وعشان كده شغله كله كـ anticoagulant مميز جداً إنه بيكون جوه الأوعية الدموية فقط. [Page: 22]"
+        },
+        {
+            question: "The blood-brain barrier (BBB) tightly regulates what enters the CNS. For a systemically administered drug to successfully penetrate the BBB, it must generally be:",
+            options: [
+                "Highly polar and ionized",
+                "A very large molecular weight compound",
+                "Highly bound to plasma albumin",
+                "Non-polar and lipid-soluble"
+            ],
+            correct: 3,
+            explanation: "الـ Blood-Brain Barrier (BBB) ده حارس شديد جداً على المخ بيحميه من السموم. الخلايا المبطنة (Endothelial cells) ماسكة في بعض بـ tight junctions مفيش بينها أي فراغات. عشان الدواء يقدر يخترق الحاجز ده، لازم يعبر الـ cell membranes نفسها، وده معناه إنه لازم يكون Lipid soluble و Non-polar (غير متأين). لو الدواء polar ومبيحبش الدهون، مستحيل يدخل المخ! [Page: 22]"
+        },
+        {
+            question: "Once a drug reaches the systemic circulation, most of it binds reversibly to certain proteins. Which specific plasma protein is primarily responsible for binding acidic drugs?",
+            options: [
+                "Hemoglobin",
+                "Albumin",
+                "Alpha-1 acid glycoprotein",
+                "Fibrinogen"
+            ],
+            correct: 1,
+            explanation: "معلومة أساسية لا يختلف عليها اتنين دكاترة، الـ Albumin هو البروتين الأساسي والـ carrier (الشيّال) رقم واحد في البلازما اللي بيمسك في معظم الأدوية (خصوصاً الأدوية الـ acidic). وطبعاً بيمسك فيهم بشكل مؤقت (binds reversibly). وأي مشكلة في تصنيع الألبومين في الكبد أو فقدانه من الكلى بتعملنا لخبطة كبيرة وتغيير خطير في مستويات الأدوية الفعالة في الدم. [Page: 22]"
+        },
+        {
+            question: "Regarding Plasma Protein Binding, which portion of the drug in the bloodstream is pharmacologically ACTIVE and capable of exerting an effect?",
+            options: [
+                "The drug portion bound to albumin only.",
+                "Both the bound and free fractions are equally active.",
+                "The free (unbound) drug part only.",
+                "The inactive metabolites circulating in the portal vein."
+            ],
+            correct: 2,
+            explanation: "الدواء اللي بيمسك في البلازما بروتين بيكون عامل زي اللي متكلبش، مبيقدرش يروح يشتغل على الـ receptors ولا يتكسر في الكبد ولا يخرج من الكلى. ده بيبقى مجرد مخزن (drug reservoir) غير نشط. الجزء الوحيد الفعال اللي بيقدر يسيب الدم ويعمل الـ pharmacological effect ويتفاعل مع المستقبلات هو الجزء الحر (Free أو Unbound part). دي نقطة كلينيكال في غاية الأهمية وبنبني عليها حساب الجرعات! [Page: 23]"
+        },
+        {
+            question: "Warfarin is an anticoagulant that is 99% bound to plasma proteins. Which of the following statements is clinically TRUE regarding its pharmacokinetic profile?",
+            options: [
+                "It has a very large volume of distribution (> 40 L).",
+                "Its excretion rate is extremely rapid, requiring hourly doses.",
+                "Its volume of distribution is low and its duration of action is long.",
+                "Only the 99% bound portion exerts the anticoagulant effect."
+            ],
+            correct: 2,
+            explanation: "الـ Warfarin ده مثال كلاسيكي، بيمسك في الـ plasma proteins بنسبة 99%، يعني الـ Free part بتاعه اللي بيشتغل 1% بس! ده معناه إنه محبوس بشكل شبه كامل في الدم، فالـ Volume of Distribution (Vd) بتاعه قليل جداً. وبما إنه ماسك في البروتين، الكلى مبتعرفش تخرجه بسرعة، فمعدل الـ excretion بتاعه بيكون بطيء جداً، وده بيديله Duration of action طويل جداً في الجسم. وعشان كده العيان بياخده مرة واحدة في اليوم ويفضل شغال. [Page: 23]"
+        },
+        {
+            question: "Dangerous Drug Interaction: A patient stable on Warfarin (99% protein-bound) is prescribed a Sulfonylurea for diabetes. Sulfonylureas have a higher affinity for albumin binding sites. What is the expected clinical consequence?",
+            options: [
+                "Warfarin will permanently lose its anticoagulant efficacy.",
+                "The Sulfonylurea will completely fail to lower blood glucose.",
+                "The free fraction of Warfarin will sharply increase, potentially leading to severe toxicity and life-threatening bleeding.",
+                "Both drugs will immediately bind to each other and be excreted in the urine harmlessly."
+            ],
+            correct: 2,
+            explanation: "خلي بالك جداً من الـ Drug Interactions! أماكن الارتباط (binding sites) على الـ Albumin محدودة (Saturable). لو عيان بياخد Warfarin (اللي الـ free active part بتاعه 1% بس)، وجيت كدكتور إديته دواء أقوى منه في الـ binding بيزاحمه زي الـ Sulfonylurea، الدواء الجديد هيزق الـ Warfarin ويفكه في الدم. لو الـ free part زاد من 1% وبقى 2%، إنت كده ضاعفت الجرعة الفعالة للمريض بنسبة 100%، وده هيدخل العيان في نزيف فوري (Severe Toxicity)! [Page: 24]"
+        },
+        {
+            question: "How do underlying disease states such as severe Liver Disease or Uremia influence the pharmacology of highly protein-bound drugs?",
+            options: [
+                "They upregulate albumin production, severely reducing the active free drug concentrations.",
+                "They increase the renal excretion of the bound drug fraction preventing any toxicity.",
+                "They decrease albumin concentration or its binding capacity, significantly increasing the free fraction of the drug and risking toxicity.",
+                "They selectively block the enterohepatic circulation of the drug without altering protein binding."
+            ],
+            correct: 2,
+            explanation: "يا دكتور، الكبد هو المصنع الرئيسي لإنتاج الـ Albumin. لو المريض عنده مرض زي تليف الكبد (Liver disease)، المصنع بيعطل والألبومين بيقل جداً. وفي حالة الفشل الكلوي (Uremia)، بتتراكم سموم في الدم (Uremic slime) بتمسك هي في الألبومين وتمنع الأدوية إنها تمسك فيه. في الحالتين دول، الدواء مش هيلاقي ألبومين يمسك فيه براحته، فالـ Free active part هيزيد جداً في الدم، وممكن العيان يدخل في Toxicity بكل سهولة حتى لو بياخد الجرعة العادية. [Page: 24]"
+        },
+        {
+            question: "According to the lecture diagram on Absorption, Distribution, and Elimination, 'Enterohepatic circulation' is best described as the pathway between which two organs?",
+            options: [
+                "Lungs and Heart",
+                "Liver (via bile) and Intestine",
+                "Kidneys and Bladder",
+                "Stomach and Spleen"
+            ],
+            correct: 1,
+            explanation: "من الرسمة التوضيحية اللي في المحاضرة، الـ Enterohepatic circulation دي الدورة الدموية الكبدية المعوية. الكبد بيفرز الدواء أو نواتج التكسير (metabolites) في العصارة الصفراوية (Bile)، وتنزل للأمعاء. بدل ما الدواء ده يخرج في البراز (Feces)، بيحصله Reabsorption (إعادة امتصاص) ويرجع تاني للدم ومنه للكبد. اللفة دي بتزود جداً من مدة بقاء الدواء في الجسم وممكن تخليه يشتغل لفترة أطول بكتير. [Page: 8, 9, 10]"
+        },
+        {
+            question: "What is the primary consequence of extensive 'First-pass metabolism' for a drug administered orally?",
+            options: [
+                "The drug circumvents the liver entirely and achieves 100% bioavailability.",
+                "The drug is rapidly reabsorbed from the kidneys to maintain therapeutic levels.",
+                "A significant fraction of the drug is destroyed by the liver before ever reaching the systemic circulation, severely reducing its bioavailability.",
+                "The drug binds irreversibly to gastric mucosa, preventing any absorption."
+            ],
+            correct: 2,
+            explanation: "الـ First-pass metabolism أو تأثير المرور الأول، دي أكبر مشكلة بتواجه الأدوية اللي بتتاخد أورال. الدواء بيمتص من الأمعاء ويروح عن طريق الـ Portal blood (الوريد البابي) مباشرة على الـ Liver (الكبد) قبل ما يوصل للـ systemic circulation اللي هتوزعه للجسم كله. الكبد للأسف بيتعامل معاه كأنه سموم وبيكسر جزء كبير منه قبل ما يكمل طريقه، وده بيقلل الـ Bioavailability بشكل ملحوظ جداً. عشان كده الأدوية دي لو لازم نديها أورال بنزود الجرعة جداً لتعويض اللي هيتكسر. [Page: 8, 10]"
+        }
+    ];
+    // ==========================================
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; // Increased time for Hard questions
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
